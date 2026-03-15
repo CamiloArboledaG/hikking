@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email     String   @unique
+  username  String   @unique
+  name      String
+  bio       String?
+  avatarUrl String?  @map("avatar_url")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  hikes Hike[]
+
+  @@map("users")
+}
+
+model Hike {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String     @map("user_id") @db.Uuid
+  title           String
+  description     String?
+  date            DateTime   @db.Date
+  elevation       Int?
+  distance        Float?
+  difficulty      Difficulty @default(MODERATE)
+  locationCountry String?    @map("location_country")
+  locationRegion  String?    @map("location_region")
+  createdAt       DateTime   @default(now()) @map("created_at")
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images HikeImage[]
+
+  @@map("hikes")
+}
+
+model HikeImage {
+  id     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hikeId String @map("hike_id") @db.Uuid
+  url    String
+  order  Int    @default(0)
+
+  hike Hike @relation(fields: [hikeId], references: [id], onDelete: Cascade)
+
+  @@map("hike_images")
+}
+
+enum Difficulty {
+  EASY
+  MODERATE
+  HARD
+}
